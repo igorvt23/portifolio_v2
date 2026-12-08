@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { AnimatePresence, motion, useAnimationControls } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
 import { Trash2, Zap } from "lucide-react";
 import { Bolt } from "./bolt";
 import { usePrefs } from "./providers";
@@ -16,7 +16,6 @@ type Spark = {
 };
 
 const MAX_BOLTS = 60;
-const CHARGE_PER_BOLT = 10;
 const TONES: Spark["tone"][] = ["blue", "blue", "blue", "white", "ink"];
 
 /** Zig-zag strike path from the top of the screen to (x, y). */
@@ -31,18 +30,14 @@ function strikePath(x: number, y: number) {
   return `${d} L ${x} ${y}`;
 }
 
+/** "Summon bolt": cartoon bolts strike a random spot; drag them around, double-click to remove. */
 export function Storm() {
   const { t, unlock } = usePrefs();
   const [bolts, setBolts] = useState<Spark[]>([]);
   const [strikes, setStrikes] = useState<{ id: number; d: string }[]>([]);
   const [flash, setFlash] = useState(0);
-  const [charge, setCharge] = useState(0);
-  const [overload, setOverload] = useState(false);
   const [hint, setHint] = useState(false);
-  const [hot, setHot] = useState(false);
-  const batteryRef = useRef<HTMLDivElement>(null);
   const nextId = useRef(1);
-  const shake = useAnimationControls();
 
   const summon = useCallback(() => {
     const vw = window.innerWidth;
@@ -60,43 +55,18 @@ export function Storm() {
       return next.slice(-MAX_BOLTS);
     });
     unlock("firstBolt");
-    setHint(true);
+    if (nextId.current === 2) setHint(true);
   }, [unlock]);
 
   useEffect(() => {
     if (!hint) return;
-    const id = setTimeout(() => setHint(false), 5000);
+    const id = setTimeout(() => setHint(false), 4500);
     return () => clearTimeout(id);
   }, [hint]);
 
-  const overBattery = (px: number, py: number) => {
-    const r = batteryRef.current?.getBoundingClientRect();
-    if (!r) return false;
-    const pad = 24;
-    return px > r.left - pad && px < r.right + pad && py > r.top - pad && py < r.bottom + pad;
-  };
-
-  const absorb = (id: number) => {
-    setBolts((prev) => prev.filter((b) => b.id !== id));
-    setCharge((c) => {
-      const next = Math.min(100, c + CHARGE_PER_BOLT);
-      if (next >= 100 && c < 100) {
-        setOverload(true);
-        unlock("charged");
-        shake.start({ x: [0, -10, 10, -8, 8, -4, 4, 0], transition: { duration: 0.6 } });
-        setTimeout(() => {
-          setOverload(false);
-          setCharge(0);
-        }, 2200);
-      }
-      return next;
-    });
-  };
-
   return (
     <>
-      {/* Bolts live in a fixed layer above the page */}
-      <motion.div animate={shake} className="pointer-events-none fixed inset-0 z-[55]" aria-hidden>
+      <div className="pointer-events-none fixed inset-0 z-[55]" aria-hidden>
         <svg className="absolute inset-0 h-full w-full">
           <AnimatePresence>
             {strikes.map((s) => (
@@ -127,11 +97,6 @@ export function Storm() {
               dragElastic={0.2}
               whileDrag={{ scale: 1.2, rotate: b.rotate + 15, zIndex: 10 }}
               whileHover={{ scale: 1.08 }}
-              onDrag={(_, info) => setHot(overBattery(info.point.x - window.scrollX, info.point.y - window.scrollY))}
-              onDragEnd={(_, info) => {
-                setHot(false);
-                if (overBattery(info.point.x - window.scrollX, info.point.y - window.scrollY)) absorb(b.id);
-              }}
               onDoubleClick={() => setBolts((prev) => prev.filter((k) => k.id !== b.id))}
               initial={{ scale: 0, opacity: 0, rotate: b.rotate - 40 }}
               animate={{ scale: 1, opacity: 1, rotate: b.rotate }}
@@ -144,7 +109,7 @@ export function Storm() {
             </motion.div>
           ))}
         </AnimatePresence>
-      </motion.div>
+      </div>
 
       {/* Flash of light on each strike */}
       <AnimatePresence>
@@ -157,27 +122,7 @@ export function Storm() {
           />
         )}
       </AnimatePresence>
-      <AnimatePresence>
-        {overload && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="pointer-events-none fixed inset-0 z-[65] grid place-items-center bg-[var(--brand)]/80 backdrop-blur-sm"
-            aria-live="assertive"
-          >
-            <motion.p
-              initial={{ scale: 0.3, rotate: -12 }}
-              animate={{ scale: [0.3, 1.25, 1], rotate: [-12, 6, -4] }}
-              className="font-display text-[clamp(3rem,12vw,9rem)] font-black italic text-white [text-shadow:6px_6px_0_#05070b] [-webkit-text-stroke:3px_#05070b]"
-            >
-              {t.game.overload}
-            </motion.p>
-          </motion.div>
-        )}
-      </AnimatePresence>
 
-      {/* Control dock */}
       <div className="fixed bottom-5 left-3 z-[58] flex items-end gap-2 sm:left-5">
         <div className="relative">
           <AnimatePresence>
@@ -223,36 +168,6 @@ export function Storm() {
             >
               <Trash2 className="h-4 w-4" />
             </motion.button>
-          )}
-        </AnimatePresence>
-
-        <AnimatePresence>
-          {(bolts.length > 0 || charge > 0) && (
-            <motion.div
-              ref={batteryRef}
-              initial={{ scale: 0, opacity: 0 }}
-              animate={{ scale: hot ? 1.15 : 1, opacity: 1 }}
-              exit={{ scale: 0, opacity: 0 }}
-              className="flex h-12 items-center gap-1"
-              role="meter"
-              aria-label={t.game.battery}
-              aria-valuemin={0}
-              aria-valuemax={100}
-              aria-valuenow={charge}
-            >
-              <div className={`relative h-12 w-24 overflow-hidden rounded-xl border-2 border-line bg-surface shadow-[3px_3px_0_0_var(--shadow)] ${hot ? "ring-4 ring-[var(--brand-2)]" : ""}`}>
-                <motion.div
-                  className="absolute inset-y-0 left-0 bg-gradient-to-r from-[var(--brand)] to-[var(--brand-2)]"
-                  animate={{ width: `${charge}%` }}
-                  transition={{ type: "spring", stiffness: 200, damping: 20 }}
-                />
-                <span className="relative flex h-full items-center justify-center gap-1 text-xs font-black">
-                  <Zap className="h-3.5 w-3.5" aria-hidden />
-                  {charge}%
-                </span>
-              </div>
-              <span className="h-5 w-1.5 rounded-r-md border-2 border-l-0 border-line bg-surface" />
-            </motion.div>
           )}
         </AnimatePresence>
       </div>

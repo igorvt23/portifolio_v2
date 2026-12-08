@@ -6,7 +6,7 @@ import { dictionaries, locales, type Dict } from "@/i18n/dictionaries";
 
 type Theme = "light" | "dark";
 export type AchievementId = keyof Dict["game"]["list"];
-export const ACHIEVEMENTS: AchievementId[] = ["firstBolt", "storm", "charged", "polyglot", "nightOwl", "curious", "chatter", "explorer"];
+export const ACHIEVEMENTS: AchievementId[] = ["firstBolt", "storm", "polyglot", "nightOwl", "curious", "chatter", "explorer"];
 
 type Ctx = {
   locale: Locale;

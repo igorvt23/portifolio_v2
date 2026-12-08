@@ -8,7 +8,7 @@ Portfólio pessoal feito com **Next.js 16**, **TypeScript**, **Tailwind CSS 4** 
 - **Tempo de desenvolvimento automático**: cada projeto mostra a duração, o nº de commits e o período, calculados do primeiro ao último commit pela API do GitHub (cache de 1 dia).
 - **IgorBot**: assistente com a API do Claude que responde sobre mim usando só os dados do site. Quando não sabe, manda para o Instagram.
 - **Tema claro/escuro** (começa no do sistema) e **PT-BR / EN / ES** (PT-BR por padrão), salvos no navegador.
-- **Gamificação**: o botão *Invocar raio* faz raios cartoon caírem na tela; arraste-os até a bateria para carregá-la (100% = SOBRECARGA). Há 8 conquistas e níveis.
+- **Gamificação leve**: o botão *Invocar raio* faz raios cartoon caírem na tela; dá para arrastá-los (dois cliques fazem um sumir). Há 7 conquistas e níveis.
 - **Modo portfólio**: os apps abrem com `?mode=portfolio`, para cada app poder rodar em modo demonstração sem salvar dados.
 
 ## Rodando localmente
@@ -36,7 +36,7 @@ npm run dev
 ## Editando o conteúdo
 
 - Projetos: `src/data/projects.ts` (`aiProjects` e `manualProjects`)
-- Certificados: `src/data/certificates.ts`
+- Certificados: `src/data/certificates.ts` (imagens em `public/img/certificates/<id>.png`)
 - Perfil, redes e tecnologias: `src/data/profile.ts`
 - Textos e traduções: `src/i18n/dictionaries.ts`
 - O que o IgorBot sabe: `src/lib/knowledge.ts` (gerado a partir dos arquivos acima)

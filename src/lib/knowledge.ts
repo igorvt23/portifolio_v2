@@ -58,5 +58,5 @@ Contato
 - Instagram: ${profile.instagram} (${profile.instagramHandle}) — o melhor canal para perguntas que você não sabe responder.
 
 Sobre este site
-- Portfólio feito com Next.js, TypeScript e Tailwind, em três idiomas, com tema claro e escuro, este assistente com IA e um minijogo de raios: o botão "Invocar raio" cria raios que podem ser arrastados até a bateria para carregá-la, e há conquistas para desbloquear.
+- Portfólio feito com Next.js, TypeScript e Tailwind, em três idiomas, com tema claro e escuro, este assistente com IA e uma brincadeira de raios: o botão "Invocar raio" faz raios cartoon caírem na tela, e dá para arrastá-los. Há conquistas para desbloquear.
 - Os apps com site abrem em "modo portfólio", para testar sem salvar dados.`;
