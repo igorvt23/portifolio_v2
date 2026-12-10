@@ -125,6 +125,7 @@ export const aiProjects: Project[] = [
       en: "This very site! Next.js, three languages, light/dark theme, an AI assistant that answers questions about me and a lightning storm to play with.",
       es: "¡Este sitio! Next.js, tres idiomas, tema claro/oscuro, un asistente con IA que responde sobre mí y una tormenta de rayos para jugar.",
     },
+    image: "/img/projects/portfolio-v2.png",
     techs: ["Next.js", "TypeScript", "Tailwind", "Claude API", "Motion"],
     madeWith: "ai",
     status: "live",
