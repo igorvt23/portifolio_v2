@@ -9,8 +9,18 @@ export type Project = {
   description: L10n;
   techs: string[];
   madeWith: "ai" | "manual";
-  /** Live URL. The site opens it with ?mode=portfolio so the app can run in demo mode (nothing saved). */
+  /** Live URL. */
   live?: string;
+  /**
+   * Query that makes the app open straight into its test profile (nothing saved on the server).
+   * Defaults to "mode=portfolio".
+   */
+  demoQuery?: string;
+  /**
+   * Private repository: the GitHub API is not called, the code button is replaced by "Private code"
+   * and these numbers (from `git log`) are shown instead.
+   */
+  privateStats?: { firstCommit: string; lastCommit: string; commits: number };
   image?: string;
   /** "phone" shows a portrait screenshot inside a phone frame. */
   imageKind?: "phone";
@@ -36,6 +46,61 @@ export const aiProjects: Project[] = [
     image: "/img/projects/fitgamify.png",
     imageKind: "phone",
     status: "live",
+  },
+  {
+    id: "dailyfy",
+    repo: "Dailyfy_v2",
+    title: "Dailyfy",
+    description: {
+      pt: "Caderno pessoal e privado para registrar os dias, acompanhar indicadores, avaliar dez áreas da vida e escrever reflexões, com histórico, gráficos e filtros. Login por convite e API protegida.",
+      en: "Private personal notebook to log your days, track indicators, rate ten areas of life and write reflections, with history, charts and filters. Invite-only login and a protected API.",
+      es: "Cuaderno personal y privado para registrar los días, seguir indicadores, evaluar diez áreas de la vida y escribir reflexiones, con historial, gráficos y filtros. Acceso por invitación y API protegida.",
+    },
+    techs: ["React", "TypeScript", "Vite", "Fastify", "Supabase"],
+    madeWith: "ai",
+    live: "https://dailyfy-ten.vercel.app",
+    image: "/img/projects/dailyfy.png",
+    demoQuery: "demo=1",
+    status: "live",
+    accent: "#8b5cf6",
+    privateStats: { firstCommit: "2026-11-26T17:44:27-03:00", lastCommit: "2026-12-08T19:19:53-03:00", commits: 27 },
+  },
+  {
+    id: "goride",
+    repo: "GoRide",
+    title: "GoRide",
+    description: {
+      pt: "App para quem corre: salve seus percursos, registre cada corrida (tempo, voltas e cansaço) e acompanhe distância, sessões e sequência da semana no dashboard. Web e celular com Expo e API Node com Firebase.",
+      en: "App for runners: save your routes, log every run (time, laps and fatigue) and follow weekly distance, sessions and streak on the dashboard. Web and mobile with Expo and a Node API with Firebase.",
+      es: "App para corredores: guarda tus recorridos, registra cada carrera (tiempo, vueltas y cansancio) y sigue la distancia, las sesiones y la racha semanal en el dashboard. Web y móvil con Expo y API Node con Firebase.",
+    },
+    techs: ["React Native", "Expo", "Node.js", "Express", "Firebase"],
+    madeWith: "ai",
+    live: "https://goride-two.vercel.app",
+    image: "/img/projects/goride.png",
+    imageKind: "phone",
+    demoQuery: "demo",
+    status: "live",
+    accent: "#22c55e",
+    privateStats: { firstCommit: "2026-02-22T14:34:19-03:00", lastCommit: "2026-12-08T18:54:13-03:00", commits: 57 },
+  },
+  {
+    id: "saldo-exe",
+    repo: "SALDO.exe",
+    title: "SALDO.EXE",
+    description: {
+      pt: "Assistente financeiro pessoal (web e PWA): contas, lançamentos, transferências, relatórios e calendário, com modo offline e sincronização. A EXI, assistente com IA, entende texto, imagem, PDF e áudio.",
+      en: "Personal finance assistant (web and PWA): accounts, entries, transfers, reports and calendar, with offline mode and sync. EXI, its AI assistant, understands text, images, PDFs and audio.",
+      es: "Asistente financiero personal (web y PWA): cuentas, movimientos, transferencias, informes y calendario, con modo offline y sincronización. EXI, su asistente con IA, entiende texto, imágenes, PDF y audio.",
+    },
+    techs: ["Next.js", "TypeScript", "Fastify", "PostgreSQL", "PWA"],
+    madeWith: "ai",
+    live: "https://saldoexe.vercel.app",
+    image: "/img/projects/saldo-exe.png",
+    imageKind: "phone",
+    status: "live",
+    accent: "#f59e0b",
+    privateStats: { firstCommit: "2026-12-03T20:47:41-03:00", lastCommit: "2026-12-08T19:05:38-03:00", commits: 10 },
   },
   {
     id: "forge",
@@ -107,19 +172,6 @@ export const manualProjects: Project[] = [
     techs: ["Java", "JUnit", "Estruturas de dados"],
     madeWith: "manual",
     image: "/img/projects/a3-edaa.png",
-  },
-  {
-    id: "dailyfy",
-    repo: "Dailyfy",
-    title: "Dailyfy",
-    description: {
-      pt: "Organizador do dia a dia construído com Vue para praticar componentes, estado e reatividade.",
-      en: "Day-to-day organizer built with Vue to practice components, state and reactivity.",
-      es: "Organizador del día a día hecho con Vue para practicar componentes, estado y reactividad.",
-    },
-    techs: ["Vue", "JavaScript", "CSS"],
-    madeWith: "manual",
-    accent: "#42b883",
   },
   {
     id: "ia-ucm",

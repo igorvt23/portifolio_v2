@@ -7,6 +7,8 @@ export type RepoStats = {
   firstCommit: string;
   lastCommit: string;
   commits: number;
+  /** false when visitors can't open the repository (private or missing). */
+  isPublic: boolean;
 };
 
 const REPO_NAME = /^[A-Za-z0-9._-]{1,100}$/;
@@ -37,27 +39,36 @@ async function statsFor(repo: string): Promise<RepoStats | null> {
   // The "last" page of a per_page=1 listing is the very first commit; its page number is the commit count.
   const link = latest.headers.get("link") ?? "";
   const m = link.match(/[?&]page=(\d+)>;\s*rel="last"/);
-  if (!m) return { firstCommit: lastCommit, lastCommit, commits: 1 };
+  if (!m) return { firstCommit: lastCommit, lastCommit, commits: 1, isPublic: true };
   const commits = Number(m[1]);
   const first = await gh(`${base}&page=${commits}`);
   if (!first.ok) return null;
   const firstJson = (await first.json()) as Commit[];
-  return { firstCommit: dateOf(firstJson[0]) || lastCommit, lastCommit, commits };
+  return { firstCommit: dateOf(firstJson[0]) || lastCommit, lastCommit, commits, isPublic: true };
 }
 
-/** Build time of every project, from its first and last commit. Cached for a day. */
+/**
+ * Build time of every project, from its first and last commit. Cached for a day; if GitHub fails
+ * (for example the 60 requests/hour limit without a token) it tries again within the hour.
+ */
 export async function getAllRepoStats(): Promise<Record<string, RepoStats>> {
   "use cache";
-  cacheLife("days");
+  let failed = false;
   const entries = await Promise.all(
     allProjects.map(async (p) => {
+      if (p.privateStats) return [p.id, { ...p.privateStats, isPublic: false }] as const;
       try {
-        return [p.id, await statsFor(p.repo)] as const;
+        const stats = await statsFor(p.repo);
+        if (!stats) failed = true;
+        return [p.id, stats] as const;
       } catch {
+        failed = true;
         return [p.id, null] as const;
       }
     }),
   );
+  if (failed) cacheLife("hours");
+  else cacheLife("days");
   const out: Record<string, RepoStats> = {};
   for (const [id, s] of entries) if (s) out[id] = s;
   return out;

@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { motion } from "motion/react";
-import { Bot, Code2, ExternalLink, GitCommitHorizontal, Hand, Timer } from "lucide-react";
+import { Bot, Code2, ExternalLink, GitCommitHorizontal, Hand, Lock, Timer } from "lucide-react";
 import { Carousel } from "./carousel";
 import { SectionHeading } from "./section-heading";
 import { Bolt } from "./bolt";
@@ -16,9 +16,10 @@ export type StatsMap = Record<string, RepoStats>;
 
 const DAY = 86_400_000;
 
-function portfolioUrl(live: string) {
-  const u = new URL(live);
-  u.searchParams.set("mode", "portfolio");
+/** Live URL that opens the app straight into its test profile. */
+function portfolioUrl(p: Project) {
+  const u = new URL(p.live!);
+  u.search = p.demoQuery ?? "mode=portfolio";
   return u.toString();
 }
 
@@ -123,7 +124,7 @@ function ProjectCard({ p, stats }: { p: Project; stats?: RepoStats }) {
         <div className="mt-5 flex flex-wrap gap-2">
           {p.live && (
             <a
-              href={portfolioUrl(p.live)}
+              href={portfolioUrl(p)}
               target="_blank"
               rel="noopener noreferrer"
               onClick={() => unlock("curious")}
@@ -134,16 +135,26 @@ function ProjectCard({ p, stats }: { p: Project; stats?: RepoStats }) {
               {t.project.openSite}
             </a>
           )}
-          <a
-            href={code}
-            target="_blank"
-            rel="noopener noreferrer"
-            onClick={() => unlock("curious")}
-            className="toon-btn flex-1 bg-surface px-4 py-2.5 text-sm"
-          >
-            <Code2 className="h-4 w-4" aria-hidden />
-            {t.project.openCode}
-          </a>
+          {stats?.isPublic === false ? (
+            <span
+              className="inline-flex flex-1 items-center justify-center gap-2 rounded-full border-2 border-dashed border-line-soft px-4 py-2.5 text-sm font-bold text-muted"
+              title={t.project.privateNote}
+            >
+              <Lock className="h-4 w-4" aria-hidden />
+              {t.project.privateCode}
+            </span>
+          ) : (
+            <a
+              href={code}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => unlock("curious")}
+              className="toon-btn flex-1 bg-surface px-4 py-2.5 text-sm"
+            >
+              <Code2 className="h-4 w-4" aria-hidden />
+              {t.project.openCode}
+            </a>
+          )}
         </div>
         {p.live && <p className="mt-2 text-[11px] text-muted">{t.project.demoNote}</p>}
       </div>

@@ -1,5 +1,5 @@
 import "server-only";
-import { profile, skills } from "@/data/profile";
+import { botFacts, profile, skills } from "@/data/profile";
 import { aiProjects, manualProjects, type Project } from "@/data/projects";
 import { certificates, totalHours } from "@/data/certificates";
 import { dictionaries } from "@/i18n/dictionaries";
@@ -7,7 +7,7 @@ import { dictionaries } from "@/i18n/dictionaries";
 export const UNKNOWN_MARKER = "[[INSTAGRAM]]";
 
 const projectLine = (p: Project) =>
-  `- ${p.title} (${p.madeWith === "ai" ? "feito com IA" : "feito manualmente"}${p.status === "live" ? ", no ar" : p.status === "building" ? ", em construção" : ""}) — ${p.description.pt} Tecnologias: ${p.techs.join(", ")}. Código: ${profile.github}/${p.repo}${p.live ? `. Site: ${p.live}` : ""}`;
+  `- ${p.title} (${p.madeWith === "ai" ? "feito com IA" : "feito manualmente"}${p.status === "live" ? ", no ar" : p.status === "building" ? ", em construção" : ""}) — ${p.description.pt} Tecnologias: ${p.techs.join(", ")}. Código: ${p.privateStats ? "repositório privado" : `${profile.github}/${p.repo}`}${p.live ? `. Site: ${p.live}` : ""}`;
 
 const about = dictionaries.pt.about;
 
@@ -30,7 +30,8 @@ CONHECIMENTO
 
 Perfil
 - Nome: ${profile.name}. Desenvolvedor de software, de ${profile.location}.
-- Estuda Ciência da Computação na UniRitter. Desenvolvedor web com cerca de 1 ano de experiência profissional, focado em aprendizado constante e em soluções práticas e bem estruturadas.
+- Estuda Ciência da Computação na UniRitter. Desenvolvedor web focado em aprendizado constante e em soluções práticas e bem estruturadas.
+${botFacts.map((f) => `- ${f}`).join("\n")}
 - ${about.p1}
 - ${about.p2}
 - ${about.p3}
@@ -59,4 +60,5 @@ Contato
 
 Sobre este site
 - Portfólio feito com Next.js, TypeScript e Tailwind, em três idiomas, com tema claro e escuro, este assistente com IA e uma brincadeira de raios: o botão "Invocar raio" faz raios cartoon caírem na tela, e dá para arrastá-los. Há conquistas para desbloquear.
-- Os apps com site abrem em "modo portfólio", para testar sem salvar dados.`;
+- Os apps com site abrem direto num perfil de teste, para explorar sem login e sem salvar dados no servidor.
+- Alguns repositórios (Dailyfy, GoRide e SALDO.EXE) são privados; o código deles não está aberto ao público.`;

@@ -9,7 +9,7 @@ Portfólio pessoal feito com **Next.js 16**, **TypeScript**, **Tailwind CSS 4** 
 - **IgorBot**: assistente com a API do Claude que responde sobre mim usando só os dados do site. Quando não sabe, manda para o Instagram.
 - **Tema claro/escuro** (começa no do sistema) e **PT-BR / EN / ES** (PT-BR por padrão), salvos no navegador.
 - **Gamificação leve**: o botão *Invocar raio* faz raios cartoon caírem na tela; dá para arrastá-los (dois cliques fazem um sumir). Há 7 conquistas e níveis.
-- **Modo portfólio**: os apps abrem com `?mode=portfolio`, para cada app poder rodar em modo demonstração sem salvar dados.
+- **Perfil de teste**: "Abrir app" leva direto ao perfil de teste de cada app (`demoQuery` em `src/data/projects.ts`; padrão `?mode=portfolio`). Repositórios privados mostram "Código privado" e usam o tempo de desenvolvimento salvo em `privateStats`.
 
 ## Rodando localmente
 
